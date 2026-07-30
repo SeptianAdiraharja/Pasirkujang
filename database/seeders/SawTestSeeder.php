@@ -28,15 +28,16 @@ class SawTestSeeder extends Seeder
         Anggota::truncate();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        // 2. Seed Master Kriteria (5 Benefit, 1 Cost)
-        // Total Bobot = 0.20 + 0.20 + 0.15 + 0.15 + 0.15 + 0.15 = 1.00 (100%)
+        // 2. Seed Master Kriteria Sesuai Gambar (6 Benefit, 1 Cost)
+        // Total Bobot = 0.20 + 0.15 + 0.15 + 0.10 + 0.10 + 0.10 + 0.20 = 1.00 (100%)
         $kriteriaData = [
-            ['kode' => 'C1', 'nama_kriteria' => 'Kerapihan Jurus', 'bobot' => 0.20, 'jenis' => 'benefit'],
-            ['kode' => 'C2', 'nama_kriteria' => 'Kekuatan Teknik', 'bobot' => 0.20, 'jenis' => 'benefit'],
-            ['kode' => 'C3', 'nama_kriteria' => 'Kecepatan Gerak', 'bobot' => 0.15, 'jenis' => 'benefit'],
-            ['kode' => 'C4', 'nama_kriteria' => 'Stamina / Fisik',  'bobot' => 0.15, 'jenis' => 'benefit'],
-            ['kode' => 'C5', 'nama_kriteria' => 'Kedisiplinan',    'bobot' => 0.15, 'jenis' => 'benefit'],
-            ['kode' => 'C6', 'nama_kriteria' => 'Pelanggaran',     'bobot' => 0.15, 'jenis' => 'cost'],
+            ['kode' => 'C1', 'nama_kriteria' => 'Mental Spiritual',          'bobot' => 0.20, 'jenis' => 'benefit'],
+            ['kode' => 'C2', 'nama_kriteria' => 'Teknik Dasar (Jurus)',      'bobot' => 0.15, 'jenis' => 'benefit'],
+            ['kode' => 'C3', 'nama_kriteria' => 'Taktik dan Strategi',      'bobot' => 0.15, 'jenis' => 'benefit'],
+            ['kode' => 'C4', 'nama_kriteria' => 'Seni dan Keindahan',        'bobot' => 0.10, 'jenis' => 'benefit'],
+            ['kode' => 'C5', 'nama_kriteria' => 'Pengendalian Emosi',        'bobot' => 0.10, 'jenis' => 'benefit'],
+            ['kode' => 'C6', 'nama_kriteria' => 'Sikap Kesatria (Karakter)', 'bobot' => 0.10, 'jenis' => 'benefit'],
+            ['kode' => 'C7', 'nama_kriteria' => 'Pelanggaran',               'bobot' => 0.20, 'jenis' => 'cost'],
         ];
 
         foreach ($kriteriaData as $k) {
@@ -80,22 +81,22 @@ class SawTestSeeder extends Seeder
             ]);
         }
 
-        // 6. Seed Penilaian Mentah (Data Skenario Pengujian SAW)
-        // Format Nilai: [C1, C2, C3, C4, C5, C6(Cost)]
+        // 6. Seed Penilaian Mentah (Skenario Pengujian SAW dengan 7 Kriteria)
+        // Format Nilai: [C1, C2, C3, C4, C5, C6, C7(Cost)]
         $kriteriaModels = Kriteria::orderBy('kode')->get();
 
         $skenarioPenilaian = [
-            // Peserta 0 (Faisal): Teknik sedang, Pelanggaran = 0 (Harus dapat nilai Cost ideal/1.0)
-            $pesertaUjian[0]->id => [80, 85, 75, 80, 90, 0],
+            // Peserta 0 (Faisal): Nilai seimbang, Pelanggaran = 0
+            $pesertaUjian[0]->id => [85, 80, 85, 75, 80, 90, 0],
 
-            // Peserta 1 (Budi): Teknik sangat bagus, tapi Pelanggaran banyak = 4
-            $pesertaUjian[1]->id => [95, 90, 90, 85, 80, 4],
+            // Peserta 1 (Budi): Teknik bagus, tapi Pelanggaran banyak = 4
+            $pesertaUjian[1]->id => [90, 95, 90, 85, 80, 80, 4],
 
-            // Peserta 2 (Siti): Teknik biasa, Pelanggaran sedikit = 1
-            $pesertaUjian[2]->id => [70, 75, 80, 75, 85, 1],
+            // Peserta 2 (Siti): Cukup stabil, Pelanggaran sedikit = 1
+            $pesertaUjian[2]->id => [75, 70, 75, 80, 85, 80, 1],
 
-            // Peserta 3 (Eko): Teknik kurang, Pelanggaran lumayan = 2
-            $pesertaUjian[3]->id => [60, 65, 70, 60, 70, 2],
+            // Peserta 3 (Eko): Kurang pada teknik dasar, Pelanggaran = 2
+            $pesertaUjian[3]->id => [65, 60, 65, 70, 60, 70, 2],
         ];
 
         foreach ($skenarioPenilaian as $pesertaId => $nilaiKriteria) {
