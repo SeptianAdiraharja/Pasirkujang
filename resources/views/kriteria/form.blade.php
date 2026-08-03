@@ -38,7 +38,9 @@
             value="{{ old('bobot', $item->bobot ?? '') }}"
             placeholder="Contoh: 0.25" required>
     </div>
-    <div class="form-text text-muted small">Gunakan desimal (misal: 0.25 untuk 25%).</div>
+    <div class="form-text text-muted small">
+        Gunakan desimal (misal: 0.25 untuk 25%). Bobot kriteria lain akan otomatis menyesuaikan (proporsional) agar total tetap 100%.
+    </div>
     @error('bobot')
         <div class="invalid-feedback d-block">{{ $message }}</div>
     @enderror

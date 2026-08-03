@@ -62,7 +62,14 @@
 
     <div class="col-md-5">
         <div class="card">
-            <div class="card-header">Daftarkan Peserta Baru</div>
+             <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Daftarkan Peserta Baru</span>
+                @if($ujian->status == 'draf')
+                <a href="{{ route('import-peserta.create', $ujian->id) }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-upload"></i> Import Excel
+                </a>
+                @endif
+            </div>
             <div class="card-body">
                 @if($ujian->status !== 'draf')
                     <p class="text-muted mb-0">Pendaftaran peserta ditutup karena ujian sudah tidak berstatus Draf.</p>

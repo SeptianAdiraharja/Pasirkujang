@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Kriteria;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Database\QueryException;
 
 class KriteriaController extends Controller
 {
@@ -17,11 +15,6 @@ class KriteriaController extends Controller
         return view('kriteria.index', compact('kriteria', 'totalBobot'));
     }
 
-    public function create()
-    {
-        return view('kriteria.create');
-    }
-
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -31,30 +24,20 @@ class KriteriaController extends Controller
             'jenis' => 'required|in:benefit,cost',
         ]);
 
-        Kriteria::create($validated);
+        $kriteria = Kriteria::create($validated);
+
+        // Redistribusi otomatis: bobot kriteria baru dikunci sesuai input,
+        // sisa kriteria lain disesuaikan proporsional agar total tetap 100%
+        $this->normalisasiBobot($kriteria->id);
 
         return redirect()->route('kriteria.index')
-            ->with('success', 'Kriteria berhasil ditambahkan.');
+            ->with('success', 'Kriteria berhasil ditambahkan. Bobot kriteria lain otomatis disesuaikan agar total tetap 100%.');
     }
 
-    public function edit(Kriteria $kriteria)
+    public function update(Request $request, Kriteria $kriteria)
     {
-        return view('kriteria.edit', compact('kriteria'));
-    }
-
-    public function update(Request $request, $id)
-    {
-        // Mencari data kriteria berdasarkan ID
-        $kriteria = Kriteria::findOrFail($id);
-
         $validated = $request->validate([
-            // Gunakan Rule::unique untuk mengabaikan ID data yang sedang di-edit
-            'kode' => [
-                'required',
-                'string',
-                'max:5',
-                Rule::unique('kriteria', 'kode')->ignore($kriteria->id),
-            ],
+            'kode' => 'required|string|max:5|unique:kriteria,kode,' . $kriteria->id,
             'nama_kriteria' => 'required|string|max:255',
             'bobot' => 'required|numeric|min:0|max:1',
             'jenis' => 'required|in:benefit,cost',
@@ -62,22 +45,73 @@ class KriteriaController extends Controller
 
         $kriteria->update($validated);
 
+        // Redistribusi otomatis: bobot kriteria yang diedit dikunci sesuai input baru,
+        // sisa kriteria lain disesuaikan proporsional agar total tetap 100%
+        $this->normalisasiBobot($kriteria->id);
+
         return redirect()->route('kriteria.index')
-            ->with('success', 'Kriteria berhasil diperbarui.');
+            ->with('success', 'Kriteria berhasil diperbarui. Bobot kriteria lain otomatis disesuaikan agar total tetap 100%.');
     }
 
-    public function destroy($id)
+    public function destroy(Kriteria $kriteria)
     {
-        $kriteria = Kriteria::findOrFail($id);
+        $kriteria->delete();
 
-        try {
-            $kriteria->delete();
-            return redirect()->route('kriteria.index')
-                ->with('success', 'Kriteria berhasil dihapus.');
-        } catch (QueryException $e) {
-            // Menangani error jika kriteria masih terikat dengan data lain (Sub Kriteria/Penilaian)
-            return redirect()->route('kriteria.index')
-                ->with('error', 'Gagal menghapus! Kriteria ini masih digunakan pada data lain.');
+        // Redistribusi otomatis: bobot yang "kosong" akibat penghapusan
+        // dibagikan proporsional ke kriteria yang tersisa
+        $this->normalisasiBobot();
+
+        return redirect()->route('kriteria.index')
+            ->with('success', 'Kriteria berhasil dihapus. Bobot kriteria lain otomatis disesuaikan agar total tetap 100%.');
+    }
+
+    /**
+     * Menyesuaikan ulang bobot seluruh kriteria supaya totalnya selalu tepat 1.0000 (100%).
+     *
+     * @param int|null $kriteriaTetapId  ID kriteria yang bobotnya TIDAK BOLEH diubah
+     *                                   (baru saja diinput manual oleh admin). Kalau null,
+     *                                   berarti tidak ada yang dikunci (misal setelah hapus).
+     */
+    private function normalisasiBobot(?int $kriteriaTetapId = null): void
+    {
+        $kriteriaTetap = $kriteriaTetapId ? Kriteria::find($kriteriaTetapId) : null;
+        $bobotTetap = $kriteriaTetap ? (float) $kriteriaTetap->bobot : 0;
+
+        $lainnya = Kriteria::when($kriteriaTetapId, fn($q) => $q->where('id', '!=', $kriteriaTetapId))->get();
+
+        if ($lainnya->isEmpty()) {
+            // Cuma ada 1 kriteria tersisa (atau baru pertama kali dibuat) -> paksa jadi 100%
+            if ($kriteriaTetap) {
+                $kriteriaTetap->update(['bobot' => 1.0000]);
+            }
+            return;
+        }
+
+        $sisaBudget = round(1 - $bobotTetap, 4);
+        $totalBobotLainnya = (float) $lainnya->sum('bobot');
+
+        if ($totalBobotLainnya > 0) {
+            // Bagi proporsional sesuai perbandingan bobot mereka saat ini
+            foreach ($lainnya as $k) {
+                $proporsi = (float) $k->bobot / $totalBobotLainnya;
+                $k->update(['bobot' => round($proporsi * $sisaBudget, 4)]);
+            }
+        } else {
+            // Kalau semua bobot lain kebetulan 0, bagi rata saja
+            $bobotRata = round($sisaBudget / $lainnya->count(), 4);
+            foreach ($lainnya as $k) {
+                $k->update(['bobot' => $bobotRata]);
+            }
+        }
+
+        // Koreksi pembulatan: pastikan total PERSIS 1.0000, selisih kecil
+        // (akibat pembulatan 4 desimal) dibebankan ke kriteria dengan bobot terbesar
+        $semua = Kriteria::all();
+        $selisih = round(1 - $semua->sum('bobot'), 4);
+
+        if ($selisih != 0 && $semua->isNotEmpty()) {
+            $terbesar = $semua->sortByDesc('bobot')->first();
+            $terbesar->update(['bobot' => round($terbesar->bobot + $selisih, 4)]);
         }
     }
 }

@@ -17,21 +17,24 @@
 
     {{-- Total Bobot Status Banner --}}
     <div class="card border-0 shadow-sm rounded-3 mb-4 overflow-hidden">
-        <div class="card-body p-3 {{ $totalBobot == 1 ? 'bg-success bg-opacity-10' : 'bg-warning bg-opacity-10' }}">
+        @php
+            $bobotSesuai = abs($totalBobot - 1) < 0.0001;
+        @endphp
+
+        <div class="card-body p-3 {{ $bobotSesuai ? 'bg-success bg-opacity-10' : 'bg-warning bg-opacity-10' }}">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="avatar-md rounded-circle d-flex align-items-center justify-content-center fs-4 {{ $totalBobot == 1 ? 'bg-success text-white' : 'bg-warning text-dark' }}" style="width: 44px; height: 44px;">
-                        <i class="bi {{ $totalBobot == 1 ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill' }}"></i>
+                    <div class="avatar-md rounded-circle d-flex align-items-center justify-content-center fs-4 {{ $bobotSesuai ? 'bg-success text-white' : 'bg-warning text-dark' }}" style="width: 44px; height: 44px;">
+                        <i class="bi {{ $bobotSesuai ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill' }}"></i>
                     </div>
-                    <div>
-                        <span class="d-block small text-muted lh-1">Akumulasi Total Bobot</span>
-                        <strong class="fs-5 {{ $totalBobot == 1 ? 'text-success' : 'text-warning-emphasis' }}">
-                            {{ number_format($totalBobot * 100, 1) }}% <span class="fs-6 fw-normal text-muted">({{ number_format($totalBobot, 2) }})</span>
-                        </strong>
+                    <div class="alert alert-success mb-0">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Total Bobot: <strong>{{ number_format($totalBobot * 100, 2) }}%</strong>
+                        — sistem otomatis menjaga total tetap 100% setiap kali kriteria ditambah, diedit, atau dihapus.
                     </div>
                 </div>
                 <div>
-                    @if($totalBobot == 1)
+                    @if($bobotSesuai)
                         <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 fw-medium">
                             <i class="bi bi-shield-check me-1"></i>Sudah Sesuai (100%)
                         </span>

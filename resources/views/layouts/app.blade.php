@@ -190,7 +190,6 @@
             </li>
 
             {{-- Kelompok: Master Data — KHUSUS ADMIN --}}
-            @if(auth()->user()->isAdmin())
             <div class="menu-category">Master Data</div>
             <li>
                 <a href="{{ route('kriteria.index') }}" class="sidebar-link {{ request()->routeIs('kriteria.*') ? 'active' : '' }}">
@@ -228,9 +227,6 @@
                     </div>
                 </a>
             </li>
-            @endif
-
-            {{-- Kelompok: Proses Penilaian — ADMIN & PELATIH --}}
             <div class="menu-category">Proses Penilaian</div>
             <li>
                 <a href="{{ route('penilaian.index') }}" class="sidebar-link {{ request()->routeIs('penilaian.*') ? 'active' : '' }}">
@@ -246,7 +242,7 @@
                     <i class="bi bi-trophy-fill"></i>
                     <div class="menu-text">
                         <span>Hasil SAW</span>
-                        <span class="menu-subtitle">{{ auth()->user()->isAdmin() ? 'Hitung, ranking & lulus' : 'Lihat ranking & status' }}</span>
+                        <span class="menu-subtitle"> ? 'Hitung, ranking & lulus' : 'Lihat ranking & status' </span>
                     </div>
                 </a>
             </li>

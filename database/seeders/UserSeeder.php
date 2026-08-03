@@ -16,12 +16,5 @@ class UserSeeder extends Seeder
             'password' => Hash::make('admin123'),
             'role' => 'admin',
         ]);
-
-        User::create([
-            'name' => 'Pelatih Penguji',
-            'email' => 'pelatih@pasirkujang.test',
-            'password' => Hash::make('pelatih123'),
-            'role' => 'pelatih',
-        ]);
     }
 }

@@ -14,12 +14,10 @@
         <a href="{{ route('hasil-saw.detail', $ujian->id) }}" class="btn btn-outline-secondary">Detail Perhitungan</a>
         <a href="{{ route('hasil-saw.export-pdf', $ujian->id) }}" class="btn btn-outline-danger">Export PDF</a>
         <a href="{{ route('hasil-saw.export-excel', $ujian->id) }}" class="btn btn-outline-success">Export Excel</a>
-        @if(auth()->user()->isAdmin())
         <form action="{{ route('hasil-saw.hitung', $ujian->id) }}" method="POST" class="d-inline">
             @csrf
             <button type="submit" class="btn btn-primary">Hitung / Update Ranking</button>
         </form>
-        @endif
     </div>
 </div>
 
@@ -36,9 +34,7 @@
                     <th>Sabuk Diuji</th>
                     <th width="150">Nilai Preferensi (V)</th>
                     <th width="150">Status Otomatis</th>
-                    @if(auth()->user()->isAdmin())
                     <th width="200">Override Manual</th>
-                    @endif
                 </tr>
             </thead>
             <tbody>
@@ -55,7 +51,6 @@
                             <span class="badge bg-danger">Tidak Lulus</span>
                         @endif
                     </td>
-                    @if(auth()->user()->isAdmin())
                     <td>
                         <form action="{{ route('hasil-saw.keterangan', [$ujian->id, $item->id]) }}" method="POST" class="d-flex gap-2">
                             @csrf
@@ -66,7 +61,6 @@
                             </select>
                         </form>
                     </td>
-                    @endif
                 </tr>
                 @empty
                 <tr>

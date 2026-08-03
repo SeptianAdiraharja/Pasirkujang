@@ -194,7 +194,6 @@
                     </div>
 
                     <div>
-                        @if(auth()->user()->isAdmin())
                             @if($ujian->status == 'draf')
                                 <a href="{{ route('peserta-ujian.index', $ujian->id) }}" class="btn btn-sm btn-outline-primary rounded-2 px-3">
                                     <i class="bi bi-person-plus-fill me-1"></i> Kelola Peserta
@@ -204,7 +203,7 @@
                                     <i class="bi bi-eye-fill me-1"></i> Lihat Hasil
                                 </a>
                             @endif
-                        @endif
+
                     </div>
                 </div>
 
