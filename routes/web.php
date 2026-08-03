@@ -27,7 +27,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('kriteria', KriteriaController::class)
         ->except(['create', 'edit', 'show'])
         ->parameters(['kriteria' => 'kriteria']);
-    Route::resource('anggota', AnggotaController::class);
+    Route::resource('anggota', AnggotaController::class)
+        ->parameters(['anggota' => 'anggota']);
     Route::resource('periode-ukt', PeriodeUktController::class);
     Route::resource('ujian', UjianController::class)->except(['create', 'edit', 'show']);
     Route::post('/ujian/{ujian}/mulai', [UjianController::class, 'mulai'])->name('ujian.mulai');

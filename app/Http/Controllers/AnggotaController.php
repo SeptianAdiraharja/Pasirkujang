@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Anggota;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
 
 class AnggotaController extends Controller
 {
@@ -60,9 +61,14 @@ class AnggotaController extends Controller
 
     public function destroy(Anggota $anggota)
     {
-        $anggota->delete();
+        try {
+            $anggota->delete();
 
-        return redirect()->route('anggota.index')
-            ->with('success', 'Data anggota berhasil dihapus.');
+            return redirect()->route('anggota.index')
+                ->with('success', 'Data anggota berhasil dihapus.');
+        } catch (QueryException $e) {
+            return redirect()->route('anggota.index')
+                ->with('error', 'Gagal menghapus! Anggota ini sudah terdaftar dalam peserta ujian.');
+        }
     }
 }
